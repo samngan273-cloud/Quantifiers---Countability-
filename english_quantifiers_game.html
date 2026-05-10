@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Quantifiers Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #378ADD;
+      --success: #639922;
+      --danger: #E24B4A;
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F5F5F5;
+      --text-primary: #1F2937;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #378ADD;
+        --success: #639922;
+        --danger: #E24B4A;
+        --bg-primary: #1F2937;
+        --bg-secondary: #374151;
+        --text-primary: #F3F4F6;
+        --text-secondary: #D1D5DB;
+        --border: #4B5563;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 1rem;
+      color: var(--text-primary);
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--bg-primary);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .game-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .camera-section {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    #camera {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+      background: #000;
+      display: none;
+      margin-bottom: 1rem;
+    }
+
+    .camera-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 16px;
+      border: 2px dashed var(--border);
+    }
+
+    .camera-icon {
+      font-size: 48px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    button {
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(55, 138, 221, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .question-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .progress {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s;
+    }
+
+    .question {
+      font-size: 16px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    .sentence {
+      background: var(--bg-secondary);
+      padding: 1.2rem;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.8;
+      border-left: 4px solid var(--primary);
+      margin-bottom: 1.5rem;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+
+    .answer-btn {
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      border: 2px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: all 0.3s;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-primary);
+      transform: translateY(-2px);
+    }
+
+    .answer-btn.active {
+      border-color: var(--primary);
+      background: #E6F1FB;
+      box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.1);
+    }
+
+    .answer-btn.correct {
+      border-color: var(--success);
+      background: #EAF3DE;
+      color: #3B6D11;
+    }
+
+    .answer-btn.incorrect {
+      border-color: var(--danger);
+      background: #FCEBEB;
+      color: #A32D2D;
+    }
+
+    .head-indicator {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 4px;
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .feedback.correct {
+      background: #EAF3DE;
+      color: #3B6D11;
+    }
+
+    .feedback.incorrect {
+      background: #FCEBEB;
+      color: #A32D2D;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      padding: 1.2rem;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .result-section {
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .result-emoji {
+      font-size: 64px;
+      margin-bottom: 1rem;
+      animation: bounce 0.6s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .result-text {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .result-score {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .result-percentage {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .head-guide {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+      text-align: center;
+      padding: 12px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+    }
+
+    .head-guide strong {
+      color: var(--primary);
+    }
+
+    .no-camera-warning {
+      padding: 1rem;
+      background: #FCEBEB;
+      color: #A32D2D;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .answers {
+        grid-template-columns: 1fr;
+      }
+
+      .result-emoji {
+        font-size: 48px;
+      }
+
+      .result-score {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🎮 English Quantifiers Game</h1>
+    <p>Master many vs. much, some vs. any, and more!</p>
+  </div>
+
+  <div id="noCameraWarning" class="no-camera-warning hidden">
+    ⚠️ Camera not available on this device. You can still play by clicking answers manually.
+  </div>
+
+  <div class="game-section camera-section">
+    <video id="camera" playsinline></video>
+    <div id="cameraPlaceholder" class="camera-placeholder">
+      <div class="camera-icon">📹</div>
+      <div>Click "Start Camera" to begin</div>
+      <div style="font-size: 12px; color: var(--text-secondary);">Optional: for head tilt control</div>
+    </div>
+    <div class="controls">
+      <button id="startCameraBtn">Start Camera</button>
+      <button id="stopCameraBtn" class="hidden">Stop Camera</button>
+    </div>
+    <div class="head-guide">
+      💡 Tilt head <strong>LEFT</strong> for option 1, <strong>RIGHT</strong> for option 2
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Progress</div>
+      <div class="stat-value" id="question-num">1/15</div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+  </div>
+
+  <div id="gameContent" class="game-section">
+    <div class="question-section">
+      <div class="progress">Question <span id="current-q">1</span> of 15</div>
+      <div class="question">Select the correct quantifier:</div>
+      <div class="sentence" id="sentence"></div>
+      <div class="answers" id="answers"></div>
+      <div id="feedback"></div>
+    </div>
+  </div>
+
+  <div id="resultSection" class="game-section result-section hidden">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-text">Game Finished!</div>
+    <div class="result-score" id="resultScore">0/15</div>
+    <div class="result-percentage" id="resultPercentage"></div>
+    <button id="restartBtn">Play Again</button>
+  </div>
+</div>
+
+<script async src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazepose"></script>
+
+<script>
+const questions = [
+  { sentence: "The students were asked to provide ________ examples of their research findings during the presentation.", options: ["some", "any"], correct: 0 },
+  { sentence: "After the long meeting, the team had ________ work to complete before the deadline.", options: ["a lot of", "many"], correct: 0 },
+  { sentence: "There were ________ people at the event, but only a few were interested in the topic.", options: ["a lot of", "much"], correct: 0 },
+  { sentence: "The professor asked for ________ clarification on the subject before moving on to the next topic.", options: ["a little", "a few"], correct: 0 },
+  { sentence: "________ progress has been made on the project, but the team still faces several challenges.", options: ["Some", "Many"], correct: 0 },
+  { sentence: "I don't think we have ________ time to finish all the tasks before the presentation.", options: ["enough", "any"], correct: 1 },
+  { sentence: "The company has ________ employees working on the new software development project.", options: ["many", "much"], correct: 0 },
+  { sentence: "We need ________ information before we can make a final decision about the proposal.", options: ["more", "several"], correct: 0 },
+  { sentence: "The manager gave us ________ feedback on our performance, but it was constructive.", options: ["some", "a few"], correct: 0 },
+  { sentence: "There was ________ food left after the meeting, so we decided to share it with the rest of the office.", options: ["some", "a few"], correct: 0 },
+  { sentence: "________ people expressed their concerns about the changes in the company's policies.", options: ["Some", "Much"], correct: 0 },
+  { sentence: "The meeting lasted for ________ hours, and by the end, everyone was exhausted.", options: ["several", "much"], correct: 0 },
+  { sentence: "There are ________ factors that contribute to the success of the project, including good planning and teamwork.", options: ["many", "much"], correct: 0 },
+  { sentence: "The students were given ________ resources to help them prepare for the final exam.", options: ["many", "much"], correct: 0 },
+  { sentence: "The conference provided ________ useful insights, but I still have ________ doubts about the effectiveness of the proposed solutions.", options: ["many / some", "much / a few"], correct: 0 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let stream = null;
+let detector = null;
+let cameraActive = false;
+let headTiltThreshold = 0.15;
+let lastAnswerTime = 0;
+let answerDelay = 1200;
+let headDetectionAvailable = false;
+
+async function loadDetector() {
+  try {
+    if (window.blazepose) {
+      const net = await window.blazepose.load();
+      detector = net;
+      headDetectionAvailable = true;
+      console.log("Head detection loaded");
+    }
+  } catch (e) {
+    console.log("BlazePose not available");
+  }
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    const video = document.getElementById('camera');
+    video.srcObject = stream;
+    video.style.display = 'block';
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('startCameraBtn').classList.add('hidden');
+    document.getElementById('stopCameraBtn').classList.remove('hidden');
+    cameraActive = true;
+    await loadDetector();
+    if (headDetectionAvailable) {
+      detectHead();
+    }
+  } catch (e) {
+    document.getElementById('noCameraWarning').classList.remove('hidden');
+    console.log('Camera access denied:', e);
+  }
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+  const video = document.getElementById('camera');
+  video.style.display = 'none';
+  document.getElementById('cameraPlaceholder').style.display = 'flex';
+  document.getElementById('startCameraBtn').classList.remove('hidden');
+  document.getElementById('stopCameraBtn').classList.add('hidden');
+  cameraActive = false;
+}
+
+async function detectHead() {
+  if (!cameraActive || !detector) return;
+
+  const video = document.getElementById('camera');
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    try {
+      const poses = await detector.estimatePoses(video, false);
+
+      if (poses && poses[0]) {
+        const pose = poses[0];
+        const nose = pose.keypoints[0];
+        const leftEye = pose.keypoints[1];
+        const rightEye = pose.keypoints[3];
+
+        if (nose && leftEye && rightEye && nose.score > 0.5) {
+          const headAngle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
+          const tilt = Math.sin(headAngle);
+
+          if (tilt < -headTiltThreshold) {
+            highlightAnswer(0);
+          } else if (tilt > headTiltThreshold) {
+            highlightAnswer(1);
+          }
+        }
+      }
+    } catch (e) {
+      console.log("Detection error:", e);
+    }
+  }
+
+  requestAnimationFrame(detectHead);
+}
+
+function highlightAnswer(index) {
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons.forEach((btn, i) => {
+    btn.classList.toggle('active', i === index);
+  });
+
+  if (Date.now() - lastAnswerTime > answerDelay && !buttons[0].disabled) {
+    buttons[index].click();
+  }
+}
+
+function loadQuestion() {
+  if (currentQuestion >= questions.length) {
+    showResults();
+    return;
+  }
+
+  const q = questions[currentQuestion];
+  document.getElementById('current-q').textContent = currentQuestion + 1;
+  document.getElementById('question-num').textContent = (currentQuestion + 1) + '/15';
+  document.getElementById('sentence').textContent = q.sentence;
+  document.getElementById('feedback').innerHTML = '';
+
+  const progressPercentage = (currentQuestion / questions.length) * 100;
+  document.getElementById('progressFill').style.width = progressPercentage + '%';
+
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(idx);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(index) {
+  const q = questions[currentQuestion];
+  const buttons = document.querySelectorAll('.answer-btn');
+  const feedback = document.getElementById('feedback');
+
+  lastAnswerTime = Date.now();
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    btn.classList.remove('active');
+  });
+
+  if (index === q.correct) {
+    score++;
+    buttons[index].classList.add('correct');
+    feedback.className = 'feedback correct';
+    feedback.textContent = '✅ Correct!';
+  } else {
+    buttons[index].classList.add('incorrect');
+    buttons[q.correct].classList.add('correct');
+    feedback.className = 'feedback incorrect';
+    feedback.textContent = `❌ Wrong! The answer is: ${q.options[q.correct]}`;
+  }
+
+  document.getElementById('score').textContent = score;
+
+  setTimeout(() => {
+    currentQuestion++;
+    loadQuestion();
+  }, 2000);
+}
+
+function showResults() {
+  document.getElementById('gameContent').classList.add('hidden');
+  document.getElementById('resultSection').classList.remove('hidden');
+
+  const percentage = Math.round((score / questions.length) * 100);
+  document.getElementById('resultScore').textContent = `${score}/15`;
+  document.getElementById('resultPercentage').textContent = `You got ${percentage}% correct!`;
+
+  if (percentage >= 90) {
+    document.getElementById('resultEmoji').textContent = '⭐';
+  } else if (percentage >= 80) {
+    document.getElementById('resultEmoji').textContent = '🌟';
+  } else if (percentage >= 70) {
+    document.getElementById('resultEmoji').textContent = '👍';
+  } else if (percentage >= 60) {
+    document.getElementById('resultEmoji').textContent = '📚';
+  } else {
+    document.getElementById('resultEmoji').textContent = '💪';
+  }
+}
+
+function restart() {
+  currentQuestion = 0;
+  score = 0;
+  document.getElementById('score').textContent = '0';
+  document.getElementById('gameContent').classList.remove('hidden');
+  document.getElementById('resultSection').classList.add('hidden');
+  loadQuestion();
+}
+
+document.getElementById('startCameraBtn').onclick = startCamera;
+document.getElementById('stopCameraBtn').onclick = stopCamera;
+document.getElementById('restartBtn').onclick = restart;
+
+loadQuestion();
+
+window.addEventListener('beforeunload', () => {
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+});
+</script>
+
+</body>
+</html>
